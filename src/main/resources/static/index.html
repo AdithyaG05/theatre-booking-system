@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Box Office | Theatre Ticket Bookings</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+  <header class="marquee">
+    <div class="container">
+      <h1 class="marquee-title">Box Office</h1>
+      <p class="marquee-sub mb-0">Pick your seats, print your ticket, track every show.</p>
+    </div>
+  </header>
+
+  <main class="container my-4">
+    <div id="alertArea" aria-live="polite"></div>
+
+    <!-- Dashboard -->
+    <section class="row g-3 mb-4" aria-label="Summary">
+      <div class="col-6 col-lg-3"><div class="stat"><span class="stat-label">Bookings</span><span class="stat-value" id="statBookings">0</span></div></div>
+      <div class="col-6 col-lg-3"><div class="stat"><span class="stat-label">Seats sold</span><span class="stat-value" id="statSeats">0</span></div></div>
+      <div class="col-6 col-lg-3"><div class="stat"><span class="stat-label">Shows</span><span class="stat-value" id="statShows">0</span></div></div>
+      <div class="col-6 col-lg-3"><div class="stat"><span class="stat-label">Revenue</span><span class="stat-value" id="statRevenue">0.00</span></div></div>
+      <div class="col-12"><div id="movieStrip" class="d-flex flex-wrap gap-2"></div></div>
+    </section>
+
+    <section class="panel mb-4" aria-labelledby="reportsHeading">
+      <h2 id="reportsHeading" class="h5 mb-3">Find bookings</h2>
+      <form id="reportForm" class="row g-3 align-items-end" novalidate>
+        <div class="col-md-3">
+          <label for="fDate" class="form-label">Show date</label>
+          <input type="date" id="fDate" class="form-control">
+        </div>
+        <div class="col-md-3">
+          <label for="fMovie" class="form-label">Movie</label>
+          <input type="text" id="fMovie" class="form-control" placeholder="e.g. Kantara">
+        </div>
+        <div class="col-md-3">
+          <label for="fCustomer" class="form-label">Customer</label>
+          <input type="text" id="fCustomer" class="form-control" placeholder="e.g. Asha Rao">
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+          <button type="submit" class="btn btn-ticket flex-fill">Search</button>
+          <button type="button" id="btnClear" class="btn btn-outline-dark flex-fill">Show all</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="listHeading">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h2 id="listHeading" class="h5 mb-0">Bookings</h2>
+          <small id="resultInfo" class="text-muted">Loading...</small>
+        </div>
+        <button id="btnNew" class="btn btn-ticket">Book tickets</button>
+      </div>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>Ref</th><th>Customer</th><th>Movie</th><th>Date</th><th>Time</th>
+              <th>Seats</th><th class="text-end">Price/ticket</th><th class="text-end">Total</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="bookingBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Booking modal with seat map -->
+  <div class="modal fade" id="bookingModal" tabindex="-1" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <form class="modal-content" id="bookingForm" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="modalTitle">Book tickets</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="formAlert"></div>
+          <input type="hidden" id="bookingId">
+          <div class="row g-4">
+            <div class="col-lg-5">
+              <div class="mb-3">
+                <label for="customerName" class="form-label">Customer name</label>
+                <input type="text" id="customerName" class="form-control" maxlength="100" required>
+                <div class="invalid-feedback">Enter the customer's name.</div>
+              </div>
+              <div class="mb-3">
+                <label for="movieName" class="form-label">Movie name</label>
+                <input type="text" id="movieName" class="form-control" maxlength="100" list="movieList" required>
+                <datalist id="movieList"></datalist>
+                <div class="invalid-feedback">Enter the movie name.</div>
+              </div>
+              <div class="row g-3 mb-3">
+                <div class="col-6">
+                  <label for="showDate" class="form-label">Show date</label>
+                  <input type="date" id="showDate" class="form-control" required>
+                  <div class="invalid-feedback">Pick a show date.</div>
+                </div>
+                <div class="col-6">
+                  <label for="showTime" class="form-label">Show time</label>
+                  <select id="showTime" class="form-select" required>
+                    <option value="">Select</option>
+                    <option value="10:00">10:00 AM</option>
+                    <option value="13:30">1:30 PM</option>
+                    <option value="17:00">5:00 PM</option>
+                    <option value="20:30">8:30 PM</option>
+                  </select>
+                  <div class="invalid-feedback">Pick a show time.</div>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="unitPrice" class="form-label">Price per ticket</label>
+                <input type="number" id="unitPrice" class="form-control" min="0.01" step="0.01" required>
+                <div class="invalid-feedback">Price must be greater than 0.</div>
+              </div>
+              <div class="mb-1">
+                <label for="seatsBooked" class="form-label">Seats selected</label>
+                <input type="number" id="seatsBooked" class="form-control" value="0" readonly>
+              </div>
+              <p id="selectedList" class="small text-muted mb-2">No seats selected.</p>
+              <p class="mb-0 total-line">Total: <strong id="totalPreview">0.00</strong></p>
+            </div>
+
+            <div class="col-lg-7">
+              <div class="screen" aria-hidden="true">SCREEN</div>
+              <div id="seatMap" class="seat-map" role="group" aria-label="Seat map"></div>
+              <div class="legend d-flex flex-wrap gap-3 mt-3 small">
+                <span><i class="seat-key"></i> Available</span>
+                <span><i class="seat-key selected"></i> Selected</span>
+                <span><i class="seat-key booked"></i> Booked</span>
+              </div>
+              <p id="seatHint" class="small text-muted mt-2 mb-0" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-ticket" id="btnSave">Confirm booking</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ticket modal -->
+  <div class="modal fade" id="ticketModal" tabindex="-1" aria-labelledby="ticketTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="ticketTitle">Your ticket</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="ticket" id="ticketPrint">
+            <div class="ticket-head">
+              <span class="ticket-brand">Box Office</span>
+              <span class="ticket-ref" id="tkRef"></span>
+            </div>
+            <h3 class="ticket-movie" id="tkMovie"></h3>
+            <dl class="ticket-grid">
+              <div><dt>Date</dt><dd id="tkDate"></dd></div>
+              <div><dt>Time</dt><dd id="tkTime"></dd></div>
+              <div><dt>Seats</dt><dd id="tkSeats"></dd></div>
+              <div><dt>Guest</dt><dd id="tkCustomer"></dd></div>
+            </dl>
+            <div class="ticket-total">Total paid <strong id="tkTotal"></strong></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-ticket" id="btnPrint">Print ticket</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
