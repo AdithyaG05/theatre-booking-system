@@ -60,9 +60,9 @@ Validation errors return structured JSON:
 
 
 ## Screenshots
-![Home](screenshots/home.png)
-![Seat map](screenshots/seatmap.png)
-![Ticket](screenshots/ticket.png)
-![Edit/Cancel](screenshots/edit-cancel.png)
-![Report by date](screenshots/report-date.png)
-![MySQL table](screenshots/mysql.png)
+![Home](screenshots/home.png.png)
+![Seat map](screenshots/seatmap.png.png)
+![Ticket](screenshots/ticket.png.png)
+![Edit/Cancel](screenshots/edit-cancel.png.png)
+![Report by date](screenshots/report-date.png.png)
+![MySQL table](screenshots/mysql.png.png)
