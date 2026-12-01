@@ -58,8 +58,11 @@ Validation errors return structured JSON:
 - **Dashboard:** bookings, seats sold, shows and revenue, plus a per-movie breakdown.
 - Cancelling a booking frees its seats. The extra column `SeatNumbers` (VARCHAR 255, nullable) stores the chosen seats, for example `A1,A2`.
 
-## Sample data (optional)
-Run `sample-data.sql` in MySQL Workbench after the first start, or add bookings from the UI.
 
 ## Screenshots
-Add screenshots of the running UI, MySQL table and report output here before submission.
+![Home](screenshots/home.png)
+![Seat map](screenshots/seatmap.png)
+![Ticket](screenshots/ticket.png)
+![Edit/Cancel](screenshots/edit-cancel.png)
+![Report by date](screenshots/report-date.png)
+![MySQL table](screenshots/mysql.png)
