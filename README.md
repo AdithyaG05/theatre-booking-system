@@ -74,7 +74,7 @@ Run `sample-data.sql` in MySQL Workbench after the first start, or add bookings 
 
 ![Home](screenshots/home.png.png)
 ![Seat map](screenshots/seatmap.png.png)
-![Ticket](screenshots/ticket.png)
+![Ticket](screenshots/ticket.png.png)
 ![Report by date](screenshots/report-date.png.png)
 ![API JSON](screenshots/api-json.png.png)
 ![MySQL table](screenshots/mysql.png.png)
