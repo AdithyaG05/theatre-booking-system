@@ -1,4 +1,12 @@
-# Theatre Ticket Booking Management System
+![Home](screenshots/home.png)
+![Seat map](screenshots/seatmap.png)
+![Ticket](screenshots/ticket.png)
+![Validation](screenshots/validation.png)
+![Report by date](screenshots/report-date.png)
+![Report by movie](screenshots/report-movie.png)
+![Report by customer](screenshots/report-customer.png)
+![API JSON](screenshots/api-json.png)
+![MySQL table](screenshots/mysql.png)# Theatre Ticket Booking Management System
 
 Full-stack mini project: HTML5 + CSS3 + Bootstrap 5 + JavaScript (fetch) frontend, Spring Boot 3 REST API, Spring Data JPA, MySQL.
 
@@ -63,4 +71,10 @@ Validation errors return structured JSON:
 Run `sample-data.sql` in MySQL Workbench after the first start, or add bookings from the UI.
 
 ## Screenshots
-Add screenshots of the running UI, MySQL table and report output here before submission.
+
+![Home](screenshots/home.png.png)
+![Seat map](screenshots/seatmap.png.png)
+![Ticket](screenshots/ticket.png)
+![Report by date](screenshots/report-date.png.png)
+![API JSON](screenshots/api-json.png.png)
+![MySQL table](screenshots/mysql.png.png)
