@@ -122,3 +122,10 @@ h2, .modal-title { font-family: "Fraunces", Georgia, serif; font-weight: 600; }
   #ticketPrint, #ticketPrint * { visibility: visible; }
   #ticketPrint { position: absolute; left: 0; top: 0; width: 100%; }
 }
+
+/* ---------- seat classes ---------- */
+.seat.tier-silver, .seat-key.tier-silver { border-color: #8a97a6; background: #f1f4f7; }
+.seat.tier-gold, .seat-key.tier-gold { border-color: var(--brass); background: #fff6df; }
+.seat.tier-platinum, .seat-key.tier-platinum { border-color: #6b4ea3; background: #efe9fa; }
+.seat.selected, .seat-key.selected { background: var(--curtain); border-color: var(--curtain); color: #fff; }
+.seat.booked, .seat-key.booked { background: #d4cfdb; border-color: #bdb6c8; color: #8b849a; }

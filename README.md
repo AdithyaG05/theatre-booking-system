@@ -53,16 +53,14 @@ Validation errors return structured JSON:
 
 ## Real-theatre features
 - **Seat map:** 10 x 10 seats (rows A-J, seats 1-10). Click seats to select; seats taken by other bookings for the same movie, date and time are greyed out. Booking a taken seat returns 400 (`Seat A1 already booked for this show`).
+- **Automatic pricing:** the amount is never typed in. Each seat is priced by its class (rows A-C Silver 150, D-H Gold 250, I-J Platinum 350) and the total is the sum of the chosen seats, shown live while selecting and calculated again on the server. A booking sent without seat numbers still works with `unitPrice` (TotalAmount = SeatsBooked x UnitPrice, as in the spec).
 - **Show slots:** 10:00, 13:30, 17:00 and 20:30 (the API accepts any `HH:mm`).
 - **Ticket:** after confirming, a printable ticket with reference `TKT00012`; the "Ticket" button on each row reopens it.
 - **Dashboard:** bookings, seats sold, shows and revenue, plus a per-movie breakdown.
 - Cancelling a booking frees its seats. The extra column `SeatNumbers` (VARCHAR 255, nullable) stores the chosen seats, for example `A1,A2`.
 
+## Sample data (optional)
+Run `sample-data.sql` in MySQL Workbench after the first start, or add bookings from the UI.
 
 ## Screenshots
-![Home](screenshots/home.png.png)
-![Seat map](screenshots/seatmap.png.png)
-![Ticket](screenshots/ticket.png.png)
-![Edit/Cancel](screenshots/edit-cancel.png.png)
-![Report by date](screenshots/report-date.png.png)
-![MySQL table](screenshots/mysql.png.png)
+Add screenshots of the running UI, MySQL table and report output here before submission.
