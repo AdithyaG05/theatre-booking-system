@@ -1,10 +1,8 @@
-**Live demo:** https://theatre-booking-system.onrender.com
+**Live demo:** https://theatre-booking-system-443w.onrender.com
 
 **Source code:** https://github.com/AdithyaG05/theatre-booking-system
 
-> Hosted on Render with a TiDB Cloud (MySQL-compatible) database. The free service sleeps when idle, so the first load can take about a minute.
 
-> 3f436ee https://theatre-booking-system.onrender.com
 
 # Theatre Ticket Booking Management System
 
