@@ -4,7 +4,8 @@
 
 > Hosted on Render with a TiDB Cloud (MySQL-compatible) database. The free service sleeps when idle, so the first load can take about a minute.
 
-3f436ee (Add live demo link)
+> 3f436ee https://theatre-booking-system.onrender.com
+
 # Theatre Ticket Booking Management System
 
 Full-stack mini project: HTML5 + CSS3 + Bootstrap 5 + JavaScript (fetch) frontend, Spring Boot 3 REST API, Spring Data JPA, MySQL.
