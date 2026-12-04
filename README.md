@@ -1,12 +1,4 @@
-![Home](screenshots/home.png)
-![Seat map](screenshots/seatmap.png)
-![Ticket](screenshots/ticket.png)
-![Validation](screenshots/validation.png)
-![Report by date](screenshots/report-date.png)
-![Report by movie](screenshots/report-movie.png)
-![Report by customer](screenshots/report-customer.png)
-![API JSON](screenshots/api-json.png)
-![MySQL table](screenshots/mysql.png)# Theatre Ticket Booking Management System
+# Theatre Ticket Booking Management System
 
 Full-stack mini project: HTML5 + CSS3 + Bootstrap 5 + JavaScript (fetch) frontend, Spring Boot 3 REST API, Spring Data JPA, MySQL.
 
