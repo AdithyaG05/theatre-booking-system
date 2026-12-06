@@ -73,6 +73,7 @@ Run `sample-data.sql` in MySQL Workbench after the first start, or add bookings 
 ## Screenshots
 
 ![Home](screenshots/home.png.png)
+![TicketBooking](screenshots/ticketBooking.png.png)
 ![Seat map](screenshots/seatmap.png.png)
 ![Ticket](screenshots/ticket.png.png)
 ![Report by date](screenshots/report-date.png.png)
