@@ -66,7 +66,7 @@ async function loadOptions() {
     fillSelect(f.movieName, o.movies, "Select movie", (m) => m, (m) => m);
     fillSelect(document.getElementById("fMovie"), o.movies, "Any movie", (m) => m, (m) => m);
   } catch (e) {
-    showAlert(alertArea, "danger", "Could not load movies: " + e.message);
+    showAlert(alertArea, "danger", "Could not load movies and prices: " + e.message);
   }
 }
 
