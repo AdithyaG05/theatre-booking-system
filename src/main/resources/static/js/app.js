@@ -19,20 +19,43 @@ const f = {
   showDate: document.getElementById("showDate"),
   showTime: document.getElementById("showTime"),
   seatsBooked: document.getElementById("seatsBooked"),
+  unitPrice: document.getElementById("unitPrice"),
 };
 
-// Seat class prices by row. The server sends the real prices with the seat map; these are only defaults.
-let rowPrices = { A: 150, B: 150, C: 150, D: 250, E: 250, F: 250, G: 250, H: 250, I: 350, J: 350 };
-function seatPrice(id) { return rowPrices[id[0]] || 0; }
-function tierClass(row) {
-  if ("ABC".includes(row)) return "tier-silver";
-  if ("DEFGH".includes(row)) return "tier-gold";
-  return "tier-platinum";
+// Customer name: only capital and small letters (and spaces), blocked while typing
+function restrictToLetters(input) {
+  input.addEventListener("beforeinput", (e) => {
+    if (e.data && !/^[A-Za-z ]+$/.test(e.data)) e.preventDefault();
+  });
+  // catches paste, drag-drop and autofill
+  input.addEventListener("input", () => {
+    const clean = input.value.replace(/[^A-Za-z ]/g, "");
+    if (clean !== input.value) input.value = clean;
+  });
 }
-function renderPriceLegend() {
-  document.getElementById("priceSilver").textContent = rowPrices.A;
-  document.getElementById("priceGold").textContent = rowPrices.D;
-  document.getElementById("pricePlatinum").textContent = rowPrices.I;
+
+function fillSelect(sel, items, placeholder, valueOf, labelOf) {
+  sel.innerHTML = "";
+  sel.add(new Option(placeholder, ""));
+  items.forEach((i) => sel.add(new Option(labelOf(i), valueOf(i))));
+}
+
+function ensureOption(sel, value, label) {
+  if (![...sel.options].some((o) => o.value === value)) sel.add(new Option(label, value));
+  sel.value = value;
+}
+
+async function loadOptions() {
+  try {
+    const res = await fetch(`${API}/options`);
+    if (!res.ok) throw new Error(await errorText(res));
+    const o = await res.json();
+    fillSelect(f.movieName, o.movies, "Select movie", (m) => m, (m) => m);
+    fillSelect(document.getElementById("fMovie"), o.movies, "Any movie", (m) => m, (m) => m);
+    fillSelect(f.unitPrice, o.prices, "Select price", (p) => String(p), (p) => "\u20B9" + p);
+  } catch (e) {
+    showAlert(alertArea, "danger", "Could not load movies and prices: " + e.message);
+  }
 }
 
 let selected = new Set();   // seats the user has clicked
@@ -112,12 +135,6 @@ function render(list, label) {
   });
 }
 
-function fillMovieSuggestions(list) {
-  const names = [...new Set(list.map((b) => b.movieName))].sort();
-  document.getElementById("movieList").innerHTML = names
-    .map((n) => `<option value="${n.replace(/"/g, "&quot;")}"></option>`)
-    .join("");
-}
 
 // ---------- dashboard ----------
 async function loadSummary() {
@@ -149,7 +166,6 @@ async function loadAll() {
     if (!res.ok) throw new Error(await errorText(res));
     const list = await res.json();
     render(list);
-    fillMovieSuggestions(list);
   } catch (e) {
     infoEl.textContent = "Could not load bookings";
     showAlert(alertArea, "danger", e.message);
@@ -188,12 +204,13 @@ async function openEdit(id) {
     document.getElementById("modalTitle").textContent = `Edit booking ${b.bookingRef}`;
     f.id.value = b.bookingId;
     f.customerName.value = b.customerName;
-    f.movieName.value = b.movieName;
+    ensureOption(f.movieName, b.movieName, b.movieName);
     f.showDate.value = b.showDate;
     if (![...f.showTime.options].some((o) => o.value === b.showTime)) {
       f.showTime.add(new Option(timeLabel(b.showTime), b.showTime));
     }
     f.showTime.value = b.showTime;
+    ensureOption(f.unitPrice, String(Number(b.unitPrice)), "\u20B9" + Number(b.unitPrice));
     selected = new Set(b.seatNumbers ? b.seatNumbers.split(",") : []);
     if (selected.size === 0) {
       showAlert(formAlert, "info", "This booking has no seat numbers yet. Pick seats on the map to update it.");
@@ -237,6 +254,7 @@ async function saveBooking(e) {
     showTime: f.showTime.value,
     seatsBooked: seats.length,
     seatNumbers: seats.join(","),
+    unitPrice: parseFloat(f.unitPrice.value),
   };
 
   try {
@@ -291,10 +309,9 @@ function renderSeatMap() {
       const id = r + n;
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "seat " + tierClass(r);
+      btn.className = "seat";
       btn.textContent = n;
-      btn.title = `${id} - \u20B9${seatPrice(id)}`;
-      btn.setAttribute("aria-label", `Seat ${id}, rupees ${seatPrice(id)}`);
+      btn.setAttribute("aria-label", `Seat ${id}`);
       if (booked.has(id)) {
         btn.classList.add("booked");
         btn.disabled = true;
@@ -327,7 +344,7 @@ function toggleSeat(id) {
 function updateSelection() {
   const seats = [...selected].sort(seatCompare);
   f.seatsBooked.value = seats.length;
-  const total = seats.reduce((sum, s) => sum + seatPrice(s), 0);
+  const total = seats.length * (parseFloat(f.unitPrice.value) || 0);
   document.getElementById("selectedList").textContent =
     seats.length ? `Selected: ${seats.join(", ")}` : "No seats selected.";
   document.getElementById("totalPreview").textContent = "\u20B9" + money(total);
@@ -352,7 +369,6 @@ async function loadSeatMap() {
     const res = await fetch(`${API}/seats?${params.toString()}`);
     if (!res.ok) throw new Error(await errorText(res));
     const d = await res.json();
-    if (d.rowPrices) { rowPrices = d.rowPrices; renderPriceLegend(); }
     booked = new Set(d.bookedSeats);
     selected.forEach((s) => { if (booked.has(s)) selected.delete(s); });
     hint.textContent = `${d.seatsLeft} of ${d.totalSeats} seats left for this show.`;
@@ -398,5 +414,10 @@ form.addEventListener("submit", saveBooking);
   f.showTime.addEventListener(ev, scheduleSeatMap);
 });
 
+f.unitPrice.addEventListener("change", updateSelection);
+restrictToLetters(f.customerName);
+restrictToLetters(document.getElementById("fCustomer"));
+
 resetForm();
+loadOptions();
 loadAll();

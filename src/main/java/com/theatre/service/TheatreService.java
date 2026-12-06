@@ -16,6 +16,9 @@ public interface TheatreService {
     List<TheatreBookingDTO> reportByMovie(String movieName);
     List<TheatreBookingDTO> reportByCustomer(String customerName);
 
+    /** Movies and ticket prices offered in the drop-down lists. */
+    Map<String, Object> options();
+
     /** Total seats in the screen for one show. */
     int totalSeats();
 

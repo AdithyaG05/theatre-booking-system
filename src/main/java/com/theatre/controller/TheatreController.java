@@ -75,6 +75,12 @@ public class TheatreController {
         return ResponseEntity.ok(service.reportByCustomer(customerName));
     }
 
+    // Extra: values for the movie and ticket-price drop-downs - GET /options
+    @GetMapping("/options")
+    public ResponseEntity<Map<String, Object>> options() {
+        return ResponseEntity.ok(service.options());
+    }
+
     // Extra: dashboard numbers - GET /reports/summary
     @GetMapping("/reports/summary")
     public ResponseEntity<Map<String, Object>> summary() {

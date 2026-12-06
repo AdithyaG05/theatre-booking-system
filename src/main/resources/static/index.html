@@ -37,11 +37,11 @@
         </div>
         <div class="col-md-3">
           <label for="fMovie" class="form-label">Movie</label>
-          <input type="text" id="fMovie" class="form-control" placeholder="e.g. Kantara">
+          <select id="fMovie" class="form-select"><option value="">Any movie</option></select>
         </div>
         <div class="col-md-3">
           <label for="fCustomer" class="form-label">Customer</label>
-          <input type="text" id="fCustomer" class="form-control" placeholder="e.g. Asha Rao">
+          <input type="text" id="fCustomer" class="form-control" placeholder="e.g. Asha Rao" autocomplete="off">
         </div>
         <div class="col-md-3 d-flex gap-2">
           <button type="submit" class="btn btn-ticket flex-fill">Search</button>
@@ -63,7 +63,7 @@
           <thead>
             <tr>
               <th>Ref</th><th>Customer</th><th>Movie</th><th>Date</th><th>Time</th>
-              <th>Seats</th><th class="text-end">Avg price</th><th class="text-end">Total</th>
+              <th>Seats</th><th class="text-end">Price/ticket</th><th class="text-end">Total</th>
               <th class="text-end">Actions</th>
             </tr>
           </thead>
@@ -88,14 +88,17 @@
             <div class="col-lg-5">
               <div class="mb-3">
                 <label for="customerName" class="form-label">Customer name</label>
-                <input type="text" id="customerName" class="form-control" maxlength="100" required>
-                <div class="invalid-feedback">Enter the customer's name.</div>
+                <input type="text" id="customerName" class="form-control" maxlength="100"
+                       pattern="[A-Za-z ]+" autocomplete="off" required>
+                <div class="form-text">Letters (capital and small) and spaces only.</div>
+                <div class="invalid-feedback">Enter the customer's name using letters only.</div>
               </div>
               <div class="mb-3">
                 <label for="movieName" class="form-label">Movie name</label>
-                <input type="text" id="movieName" class="form-control" maxlength="100" list="movieList" required>
-                <datalist id="movieList"></datalist>
-                <div class="invalid-feedback">Enter the movie name.</div>
+                <select id="movieName" class="form-select" required>
+                  <option value="">Select movie</option>
+                </select>
+                <div class="invalid-feedback">Choose a movie.</div>
               </div>
               <div class="row g-3 mb-3">
                 <div class="col-6">
@@ -115,13 +118,20 @@
                   <div class="invalid-feedback">Pick a show time.</div>
                 </div>
               </div>
+              <div class="mb-3">
+                <label for="unitPrice" class="form-label">Ticket price</label>
+                <select id="unitPrice" class="form-select" required>
+                  <option value="">Select price</option>
+                </select>
+                <div class="invalid-feedback">Choose a ticket price.</div>
+              </div>
               <div class="mb-1">
                 <label for="seatsBooked" class="form-label">Seats selected</label>
                 <input type="number" id="seatsBooked" class="form-control" value="0" readonly>
               </div>
               <p id="selectedList" class="small text-muted mb-2">No seats selected.</p>
               <p class="mb-0 total-line">Total to pay: <strong id="totalPreview">0.00</strong></p>
-              <p class="small text-muted mb-0">Price is set automatically by the seats you choose.</p>
+              <p class="small text-muted mb-0">Total = seats selected x ticket price.</p>
             </div>
 
             <div class="col-lg-7">
@@ -132,11 +142,7 @@
                 <span><i class="seat-key selected"></i> Selected</span>
                 <span><i class="seat-key booked"></i> Booked</span>
               </div>
-              <div class="legend d-flex flex-wrap gap-3 mt-2 small">
-                <span><i class="seat-key tier-silver"></i> Silver (A-C) <b id="priceSilver">150</b></span>
-                <span><i class="seat-key tier-gold"></i> Gold (D-H) <b id="priceGold">250</b></span>
-                <span><i class="seat-key tier-platinum"></i> Platinum (I-J) <b id="pricePlatinum">350</b></span>
-              </div>
+
               <p id="seatHint" class="small text-muted mt-2 mb-0" aria-live="polite"></p>
             </div>
           </div>
