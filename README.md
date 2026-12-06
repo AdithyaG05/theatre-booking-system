@@ -3,7 +3,6 @@
 **Source code:** https://github.com/AdithyaG05/theatre-booking-system
 
 
-
 # Theatre Ticket Booking Management System
 
 Full-stack mini project: HTML5 + CSS3 + Bootstrap 5 + JavaScript (fetch) frontend, Spring Boot 3 REST API, Spring Data JPA, MySQL.
@@ -35,6 +34,7 @@ The table is created automatically (`ddl-auto=update`); `schema.sql` is provided
 | Rep: Date | GET | `/api/v1/theatre-bookings/reports/date?showDate=2026-12-01` | Query | List | 200 |
 | Rep: Movie | GET | `/api/v1/theatre-bookings/reports/movie?movieName=Kantara` | Query | List | 200 |
 | Rep: Customer | GET | `/api/v1/theatre-bookings/reports/customer?customerName=Asha` | Query | List | 200 |
+| Extra: Options | GET | `/api/v1/theatre-bookings/options` | none | `{movies[], prices[]}` | 200 |
 | Extra: Seat map | GET | `/api/v1/theatre-bookings/seats?movieName=Leo&showDate=2026-12-06&showTime=17:00` | Query | `{rows, seatsPerRow, totalSeats, seatsLeft, bookedSeats[]}` | 200 |
 | Extra: Summary | GET | `/api/v1/theatre-bookings/reports/summary` | none | `{totalBookings, seatsSold, revenue, shows, byMovie[]}` | 200 |
 | Extra: Availability | GET | `/api/v1/theatre-bookings/availability?movieName=Leo&showDate=2026-12-06&showTime=18:30` | Query | `{totalSeats, seatsLeft}` | 200 |
@@ -59,7 +59,8 @@ Validation errors return structured JSON:
 
 ## Real-theatre features
 - **Seat map:** 10 x 10 seats (rows A-J, seats 1-10). Click seats to select; seats taken by other bookings for the same movie, date and time are greyed out. Booking a taken seat returns 400 (`Seat A1 already booked for this show`).
-- **Automatic pricing:** the amount is never typed in. Each seat is priced by its class (rows A-C Silver 150, D-H Gold 250, I-J Platinum 350) and the total is the sum of the chosen seats, shown live while selecting and calculated again on the server. A booking sent without seat numbers still works with `unitPrice` (TotalAmount = SeatsBooked x UnitPrice, as in the spec).
+- **Drop-downs:** the movie and the ticket price are chosen from drop-down lists (loaded from `GET /options`; prices 100-350). The total is calculated automatically as seats selected x ticket price, live in the form and again on the server.
+- **Customer name:** only capital and small letters (and spaces) are accepted. Other characters are blocked while typing with JavaScript event listeners (`beforeinput` and `input`), and the server also validates the name with `@Pattern`.
 - **Show slots:** 10:00, 13:30, 17:00 and 20:30 (the API accepts any `HH:mm`).
 - **Ticket:** after confirming, a printable ticket with reference `TKT00012`; the "Ticket" button on each row reopens it.
 - **Dashboard:** bookings, seats sold, shows and revenue, plus a per-movie breakdown.
@@ -67,6 +68,7 @@ Validation errors return structured JSON:
 
 ## Sample data (optional)
 Run `sample-data.sql` in MySQL Workbench after the first start, or add bookings from the UI.
+
 
 ## Screenshots
 
