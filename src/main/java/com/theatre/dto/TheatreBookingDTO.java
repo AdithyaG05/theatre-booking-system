@@ -28,8 +28,11 @@ public class TheatreBookingDTO {
     @Max(value = 100, message = "A single booking can have at most 100 seats")
     private Integer seatsBooked;
 
-    /** Price of one ticket, chosen from the drop-down. TotalAmount = SeatsBooked x UnitPrice. */
-    @NotNull(message = "Ticket price is required")
+    /**
+     * Price of one ticket. Optional: when seat numbers are chosen the server prices each seat
+     * by its class (row) and ignores this value. Only count-only bookings (no seat numbers)
+     * need it, where TotalAmount = SeatsBooked x UnitPrice.
+     */
     @DecimalMin(value = "0.01", message = "Ticket price must be greater than 0")
     private BigDecimal unitPrice;
 

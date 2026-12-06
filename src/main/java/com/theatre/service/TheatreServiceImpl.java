@@ -31,8 +31,12 @@ public class TheatreServiceImpl implements TheatreService {
     private static final List<String> MOVIES = List.of(
             "Kantara", "Leo", "Jawan", "Pushpa 2", "Salaar", "KGF Chapter 2", "RRR", "Jailer");
 
-    /** Ticket prices (rupees) offered in the drop-down. */
-    private static final List<Integer> PRICES = List.of(100, 150, 200, 250, 300, 350);
+    /** Seat class prices by row: A-C Silver 150, D-H Gold 250, I-J Platinum 350. */
+    private static int rowPrice(char row) {
+        if (row <= 'C') return 150;
+        if (row <= 'H') return 250;
+        return 350;
+    }
 
     private static final Comparator<String> SEAT_ORDER =
             Comparator.comparing((String s) -> s.charAt(0))
@@ -122,6 +126,11 @@ public class TheatreServiceImpl implements TheatreService {
         m.put("totalSeats", TOTAL_SEATS);
         m.put("seatsLeft", seatsLeft(movieName, showDate, showTime, excludeId));
         m.put("bookedSeats", bookedSeats(movieName, showDate, showTime, excludeId));
+        Map<String, Integer> prices = new LinkedHashMap<>();
+        for (char r = 'A'; r < 'A' + ROWS; r++) {
+            prices.put(String.valueOf(r), rowPrice(r));
+        }
+        m.put("rowPrices", prices);
         return m;
     }
 
@@ -165,7 +174,6 @@ public class TheatreServiceImpl implements TheatreService {
     public Map<String, Object> options() {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("movies", MOVIES);
-        m.put("prices", PRICES);
         return m;
     }
 
@@ -187,11 +195,10 @@ public class TheatreServiceImpl implements TheatreService {
                 || MOVIES.stream().noneMatch(mv -> mv.equalsIgnoreCase(dto.getMovieName().trim()))) {
             throw new InvalidBookingException("Please choose a movie from the list");
         }
-        if (dto.getUnitPrice() == null
-                || PRICES.stream().noneMatch(p -> BigDecimal.valueOf(p).compareTo(dto.getUnitPrice()) == 0)) {
-            throw new InvalidBookingException("Please choose a ticket price from the list: " + PRICES);
-        }
         List<String> seats = parseSeats(dto.getSeatNumbers());
+        if (seats.isEmpty() && (dto.getUnitPrice() == null || dto.getUnitPrice().compareTo(BigDecimal.ZERO) <= 0)) {
+            throw new InvalidBookingException("Ticket price must be greater than 0 when no seats are selected");
+        }
         if (!seats.isEmpty()) {
             for (String s : seats) {
                 if (!SEAT_PATTERN.matcher(s).matches()) {
@@ -253,10 +260,18 @@ public class TheatreServiceImpl implements TheatreService {
         e.setSeatsBooked(dto.getSeatsBooked());
         List<String> seats = parseSeats(dto.getSeatNumbers()).stream().sorted(SEAT_ORDER).toList();
         e.setSeatNumbers(seats.isEmpty() ? null : String.join(",", seats));
-        // TotalAmount = SeatsBooked x UnitPrice
-        e.setTotalAmount(dto.getUnitPrice()
-                .multiply(BigDecimal.valueOf(dto.getSeatsBooked()))
-                .setScale(2, RoundingMode.HALF_UP));
+        if (!seats.isEmpty()) {
+            // each seat is priced by its class (row): total = sum of the chosen seats' prices
+            e.setTotalAmount(seats.stream()
+                    .map(s -> BigDecimal.valueOf(rowPrice(s.charAt(0))))
+                    .reduce(BigDecimal.ZERO, BigDecimal::add)
+                    .setScale(2, RoundingMode.HALF_UP));
+        } else {
+            // count-only booking: TotalAmount = SeatsBooked x UnitPrice
+            e.setTotalAmount(dto.getUnitPrice()
+                    .multiply(BigDecimal.valueOf(dto.getSeatsBooked()))
+                    .setScale(2, RoundingMode.HALF_UP));
+        }
     }
 
     private TheatreBookingDTO toDto(TheatreBooking e) {

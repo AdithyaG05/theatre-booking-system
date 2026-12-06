@@ -63,7 +63,7 @@
           <thead>
             <tr>
               <th>Ref</th><th>Customer</th><th>Movie</th><th>Date</th><th>Time</th>
-              <th>Seats</th><th class="text-end">Price/ticket</th><th class="text-end">Total</th>
+              <th>Seats</th><th class="text-end">Avg price</th><th class="text-end">Total</th>
               <th class="text-end">Actions</th>
             </tr>
           </thead>
@@ -118,20 +118,13 @@
                   <div class="invalid-feedback">Pick a show time.</div>
                 </div>
               </div>
-              <div class="mb-3">
-                <label for="unitPrice" class="form-label">Ticket price</label>
-                <select id="unitPrice" class="form-select" required>
-                  <option value="">Select price</option>
-                </select>
-                <div class="invalid-feedback">Choose a ticket price.</div>
-              </div>
               <div class="mb-1">
                 <label for="seatsBooked" class="form-label">Seats selected</label>
                 <input type="number" id="seatsBooked" class="form-control" value="0" readonly>
               </div>
               <p id="selectedList" class="small text-muted mb-2">No seats selected.</p>
               <p class="mb-0 total-line">Total to pay: <strong id="totalPreview">0.00</strong></p>
-              <p class="small text-muted mb-0">Total = seats selected x ticket price.</p>
+              <p class="small text-muted mb-0">Price is set automatically by the seats you choose.</p>
             </div>
 
             <div class="col-lg-7">
@@ -141,6 +134,11 @@
                 <span><i class="seat-key"></i> Available</span>
                 <span><i class="seat-key selected"></i> Selected</span>
                 <span><i class="seat-key booked"></i> Booked</span>
+              </div>
+              <div class="legend d-flex flex-wrap gap-3 mt-2 small">
+                <span><i class="seat-key tier-silver"></i> Silver (A-C) <b id="priceSilver">150</b></span>
+                <span><i class="seat-key tier-gold"></i> Gold (D-H) <b id="priceGold">250</b></span>
+                <span><i class="seat-key tier-platinum"></i> Platinum (I-J) <b id="pricePlatinum">350</b></span>
               </div>
 
               <p id="seatHint" class="small text-muted mt-2 mb-0" aria-live="polite"></p>
